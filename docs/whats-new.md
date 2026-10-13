@@ -1,5 +1,12 @@
 # What's new in LightCraft
 
+## 2026-10-13
+
+### Scrolling past editing sliders
+- Leaving a selected slider disarms its mouse-wheel adjustment (issue #1355). Scrolling back over it now
+  scrolls the panel instead of unexpectedly changing the photo. Click or drag the slider again to adjust it
+  with the wheel; keyboard arrow adjustments and an ongoing drag still work.
+
 ## 2026-10-11
 
 ### JPEG XL export
