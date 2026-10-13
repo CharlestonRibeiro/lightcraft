@@ -54,8 +54,16 @@ guard.detail(&file_name);
 | Build Previews | `crates/engine/src/cmd/previews.rs` | move the guard into the worker thread |
 | Model downloads | `crates/engine/src/face_download.rs` | report progress through a `TaskHandle` in shared state |
 | Lightroom catalog import | `crates/ui-egui/src/lightroom_import.rs` | stop being cancellable for a phase that must finish |
+| Assisted Culling | `crates/ui-egui/src/culling.rs` | detached source analysis; Cancel discards results; owner-thread completion is one undo step |
 | Face scan, AI Denoise | `crates/engine/src/cmd/face_recognize.rs`, `crates/engine/src/denoise.rs` | a continuous job with no ✕, kept in session state |
 | Find Missing Photos | `crates/ui-egui/src/tasks.rs` | a generic background task with a row (`kind: Some(..)`) |
+
+Assisted Culling decodes use the background memory gate. Completed results wait for an active develop
+interaction to end before their catalog batch applies, so XMP AutoWrite also saves flag changes to other photos.
+Cancel remains available during that wait. Measurements are retained once per photo, not once per historical
+content hash: relink, rename/move, reload, removal and restoration invalidate that photo's source generation,
+including undo/redo. An old worker result cannot apply after a source change even when undo restores its former
+hash and path. Opening or closing a library clears this cache; ratings and develop edits alone do not.
 
 ## Testing
 
