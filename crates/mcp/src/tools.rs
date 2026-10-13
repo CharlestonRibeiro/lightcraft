@@ -236,7 +236,7 @@ pub fn helper_tools(has_ui: bool) -> Vec<Value> {
                 "background": {"type": "boolean", "description": "Desktop background export (headless exports remain blocking)"},
                 "resize": {"type": "object", "description": "Full Resize options; alternatively use the size helpers below"},
                 "subfolder": {"type": "string"},
-                "conflict": {"type": "string", "enum": ["unique", "overwrite", "skip"]},
+                "conflict": {"type": "string", "enum": ["unique", "overwrite", "skip"], "description": "Applies to path and dir, including sidecars: unique (default) picks a free basename; skip leaves existing files untouched; overwrite replaces non-original files explicitly."},
                 "tiffCompression": {"type": "string", "enum": ["none", "lzw", "zip"]},
                 "dngCompression": {"type": "string", "enum": ["lossless", "deflate", "uncompressed"]},
                 "format": {"type": "string", "enum": ["jpeg", "png", "tiff", "psd", "webp", "avif", "jxl", "original", "dng"], "description": "psd = a flat PSD (no layers); original = the file as is + an XMP sidecar with the edits; dng = raw photos as DNG with the edits embedded"},
