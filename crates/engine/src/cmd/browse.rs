@@ -112,7 +112,7 @@ impl Session {
             return plan;
         }
         for op in plan.ops() {
-            match self.catalog.apply(op.clone()) {
+            match self.apply_catalog(op.clone()) {
                 Ok(_) => self.pending_log.push(op),
                 Err(e) => log::warn!("forget Local records: {e}"),
             }
