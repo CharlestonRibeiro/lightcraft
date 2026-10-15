@@ -4010,6 +4010,36 @@ mod tests {
         h.settle(SETTLE);
     }
 
+    /// #911 (toast labels only): cycling the overlay announces each mode in the UI language.
+    #[test]
+    fn info_overlay_toasts_are_painted_in_the_users_language() {
+        let mut h = demo([1000.0, 700.0]);
+        let t = Duration::from_secs(10);
+        assert_eq!(h.request("engine.execute", json!({"command": "app.language.german"}), t)["ok"], true);
+        h.request("ui.set", json!({"view": "detail"}), t);
+        fn texts(shape: &egui::epaint::Shape, out: &mut Vec<String>) {
+            match shape {
+                egui::epaint::Shape::Text(shape) => out.push(shape.galley.job.text.clone()),
+                egui::epaint::Shape::Vec(shapes) => shapes.iter().for_each(|shape| texts(shape, out)),
+                _ => {}
+            }
+        }
+        for (mode, key) in [("basic", "Info Overlay: File"), ("exposure", "Info Overlay: Exposure"), ("off", "Info Overlay Off")] {
+            let expected = crate::i18n::Locale::De.tr(key);
+            assert_ne!(expected, key, "this locale must translate the tested message");
+            h.request("ui.key", json!({"key": "i", "cmd": true}), t);
+            assert_eq!(serde_json::to_value(h.app.ui.info_overlay).unwrap(), json!(mode));
+            assert_eq!(h.app.ui.toast.as_ref().expect("overlay toast").0, expected);
+            h.step();
+            let mut painted = Vec::new();
+            for shape in &h.view.shapes {
+                texts(&shape.shape, &mut painted);
+            }
+            assert!(painted.iter().any(|text| text == expected), "{painted:?}");
+        }
+        assert_eq!(h.request("engine.execute", json!({"command": "app.language.english"}), t)["ok"], true);
+    }
+
     /// A click on the image zooms to the chosen click-zoom ratio (1:1 by default), animating the
     /// loupe while rendering once at the final size; Z uses the same ratio; a second click returns to Fit.
     #[test]
